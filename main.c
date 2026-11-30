@@ -96,6 +96,7 @@ int main(void)
     float velocidadBala = 9.0f;
     int rotacionTorreta = rotacion - 90;
     //FIN BALA
+    Vector2 posicionTorreta = (Vector2){(float) ((screenWidth - (frameBalaWidth * escalaBala))/2), (float) ((screenHeight - (frameBalaHeight * escalaBala))/2)};
 
     //INICIO MORDISCOS1
     Texture2D texturaMordiscos = LoadTexture("assets/Mordiscos1.png");
@@ -105,7 +106,7 @@ int main(void)
     int frameMordiscosHeight = texturaMordiscos.height;
     float velocidadMordiscos = 3.0f;
     double marcaTiempo = 3;
-    int contadorMordiscos = 0;
+    int indiceMordiscos = 0;
 
     //FIN MORDISCOS1
     SetTargetFPS(60);
@@ -124,7 +125,9 @@ int main(void)
         if(IsKeyPressed(KEY_SPACE))
         {
                 balas[contadorBalas].habilitada = true;
-                balas[contadorBalas].position = (Vector2){(float) ((screenWidth - (frameBalaWidth * escalaBala))/2), (float) ((screenHeight - (frameBalaHeight * escalaBala))/2)};
+                balas[contadorBalas].position = posicionTorreta;
+                // COSENO: ARRIBA Y ABAJO
+                // SENO: LOS LADOS
                 balas[contadorBalas].acceleration = (Vector2){
                         velocidadBala*cosf(rotacionTorreta*DEG2RAD),
                         velocidadBala*sinf(rotacionTorreta*DEG2RAD)
@@ -144,12 +147,27 @@ int main(void)
         }
 
         // Si no se ha alcanzado el numero máximo de enemigos, y hemos llegado a la marca de tiempo (tiempo transcurrido - Marca de tiempo < Casi 0)
-        if ((contadorMordiscos < MAX_MORDISCOS) && (fabs(GetTime() - marcaTiempo) < 0.1)){
-                printf("HAN PASADO 3 SEGUNDOS (%d = %d)!!\n", (fabs(GetTime()), marcaTiempo));
-
+        if ((indiceMordiscos < MAX_MORDISCOS) && (fabs(GetTime() - marcaTiempo) < 0.1)){
+                printf("HAN PASADO 3 SEGUNDOS\n");
+                mordiscos[indiceMordiscos].habilitado = true;
+                mordiscos[indiceMordiscos].position = (Vector2){(float)0, (float)0};
+                mordiscos[indiceMordiscos].acceleration = (Vector2){
+                        velocidadMordiscos/cosf(vectorCentro.x*DEG2RAD),
+                        velocidadMordiscos/sinf(vectorCentro.y*DEG2RAD)
+                    };
+                indiceMordiscos++;
                 //Actualizamos la nueva Marca de tiempo
                 marcaTiempo += 3;
         }
+        for (int i = 0; i < indiceMordiscos; i++){
+            if(mordiscos[i].habilitado){
+                mordiscos[i].position.x += mordiscos[i].acceleration.x;
+                mordiscos[i].position.y += mordiscos[i].acceleration.y;
+                // Comprobamos si debemos eliminar el enemigo
+                if(mordiscos[i].position.x > screenWidth || mordiscos[i].position.x < 0 || mordiscos[i].position.y > screenHeight || mordiscos[i].position.y < 0) mordiscos[i].habilitado = false;
+            }
+        }
+
 
         //INICIO DIBUJO
         BeginDrawing();
@@ -163,6 +181,10 @@ int main(void)
             }
             //Dibuja una textura a partir de un rectángulo de rectángulo de destino, rectángulo fuente, con rotación y escalado
             DrawTexturePro(torreta, sourceRecTorreta, destRecTorreta, vectorCentro, rotacion, WHITE);
+
+            for (int i = 0; i < indiceMordiscos; i++){
+                if(mordiscos[i].habilitado) DrawTextureEx(texturaMordiscos, mordiscos[i].position, 0.0f, escalaBala, WHITE);
+            }
 
         //FIN DIBUJO
         EndDrawing();
