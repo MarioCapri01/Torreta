@@ -95,6 +95,7 @@ int main(void)
     int contadorBalas = 0;
     float velocidadBala = 9.0f;
     int rotacionTorreta = rotacion - 90;
+    float radioBala = 5.0f;
     //FIN BALA
     Vector2 posicionTorreta = (Vector2){(float) ((screenWidth - (frameBalaWidth * escalaBala))/2), (float) ((screenHeight - (frameBalaHeight * escalaBala))/2)};
 
@@ -107,6 +108,7 @@ int main(void)
     float velocidadMordiscos = 3.0f;
     double marcaTiempo = 3;
     int indiceMordiscos = 0;
+    float radioMordiscos = 5.0f;
 
     //FIN MORDISCOS1
     SetTargetFPS(60);
@@ -164,7 +166,18 @@ int main(void)
                 mordiscos[i].position.x += mordiscos[i].acceleration.x;
                 mordiscos[i].position.y += mordiscos[i].acceleration.y;
                 // Comprobamos si debemos eliminar el enemigo
-                if(mordiscos[i].position.x > screenWidth || mordiscos[i].position.x < 0 || mordiscos[i].position.y > screenHeight || mordiscos[i].position.y < 0) mordiscos[i].habilitado = false;
+                if(mordiscos[i].position.x > screenWidth || mordiscos[i].position.x < 0 || mordiscos[i].position.y > screenHeight || mordiscos[i].position.y < 0){
+                   mordiscos[i].habilitado = false;
+                }
+                //https://stackoverflow.com/questions/15821123/removing-elements-from-an-array-in-c
+                for(int j = 0; j < contadorBalas; j++){
+                    //Si la bala golpea a un enemigo, deshabilitamos tanto la bala como al enemigo
+                    // CheckCollisionCircles(Vector2 center1, float radius1, Vector2 center2, float radius2);
+                    if ((balas[j].habilitada && mordiscos[i].habilitado) && CheckCollisionCircles(balas[j].position, radioBala, mordiscos[i].position, radioMordiscos)){
+                        mordiscos[i].habilitado = false;
+                        balas[j].habilitada = false;
+                    }
+                }
             }
         }
 
