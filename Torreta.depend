@@ -1,5 +1,5 @@
 # depslib dependency file v1.0
-1795784189 source:c:\proyectosraylib\torreta\main.c
+1796129902 source:c:\proyectosraylib\torreta\main.c
 	"raylib.h"
 	<stdio.h>
 	<stdlib.h>

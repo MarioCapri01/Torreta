@@ -63,16 +63,22 @@ int main(void)
     const int screenWidth = 1600;
     const int screenHeight = 900;
 
+    // Vectores colision Bordes
+    Vector2 arribaDerecha = {(float)screenWidth, 0.0f};
+    Vector2 abajoDerecha = {(float)screenWidth, (float)screenHeight};
+    Vector2 arribaIzquierda = {0.0f, 0.0f};
+    Vector2 abajoIzquierda = {0.0f, (float)screenHeight};
+
     InitWindow(screenWidth, screenHeight, "Torreta");
 
     // INICIO TORRETA
-    Texture2D torreta =LoadTexture("assets/torreta.png");
+    Texture2D torreta =LoadTexture("assets/Torreta2.png");
 
     int frameWidth = torreta.width;
     int frameHeight = torreta.height;
 
     //Rectángulo de coordenadas para el rectángulo source
-    Rectangle destRecTorreta = { screenWidth/2.0f, screenHeight/2.0f, frameWidth/2.0f, frameHeight/2.0f};
+    Rectangle destRecTorreta = { screenWidth/2, screenHeight/2, frameWidth/2, frameHeight/2};
 
     Vector2 vectorCentro = { (float)destRecTorreta.width/2, (float)destRecTorreta.height/2 };
 
@@ -82,6 +88,7 @@ int main(void)
 
     int rotacion = 0;
 
+    float radioColisionEnemigo = 40.0f;
     //FIN TORRETA
 
     //INICIO BALA
@@ -94,7 +101,6 @@ int main(void)
     float escalaBala = 0.2f;
     int contadorBalas = 0;
     float velocidadBala = 9.0f;
-    int rotacionTorreta = rotacion - 90;
     float radioBala = 5.0f;
     //FIN BALA
     Vector2 posicionTorreta = (Vector2){(float) ((screenWidth - (frameBalaWidth * escalaBala))/2), (float) ((screenHeight - (frameBalaHeight * escalaBala))/2)};
@@ -116,11 +122,9 @@ int main(void)
     {
         if(IsKeyDown(KEY_D)) {
                 rotacion++;
-                rotacionTorreta++;
         }
         if(IsKeyDown(KEY_A)) {
                 rotacion--;
-                rotacionTorreta--;
         }
 
         // Añadimos una nueva bala si se pulsa la tecla
@@ -131,8 +135,8 @@ int main(void)
                 // COSENO: ARRIBA Y ABAJO
                 // SENO: LOS LADOS
                 balas[contadorBalas].acceleration = (Vector2){
-                        velocidadBala*cosf(rotacionTorreta*DEG2RAD),
-                        velocidadBala*sinf(rotacionTorreta*DEG2RAD)
+                        velocidadBala*cosf(rotacion*DEG2RAD),
+                        velocidadBala*sinf(rotacion*DEG2RAD)
                     };
                 contadorBalas++;
         }
@@ -172,11 +176,16 @@ int main(void)
                 //https://stackoverflow.com/questions/15821123/removing-elements-from-an-array-in-c
                 for(int j = 0; j < contadorBalas; j++){
                     //Si la bala golpea a un enemigo, deshabilitamos tanto la bala como al enemigo
-                    // CheckCollisionCircles(Vector2 center1, float radius1, Vector2 center2, float radius2);
                     if ((balas[j].habilitada && mordiscos[i].habilitado) && CheckCollisionCircles(balas[j].position, radioBala, mordiscos[i].position, radioMordiscos)){
                         mordiscos[i].habilitado = false;
                         balas[j].habilitada = false;
                     }
+                }
+                if(mordiscos[i].habilitado && CheckCollisionCircleRec(mordiscos[i].position, radioColisionEnemigo, destRecTorreta)){
+                   mordiscos[i].habilitado = false;
+                }
+                if(mordiscos[i].habilitado && CheckCollisionCircleLine(mordiscos[i].position, radioMordiscos, arribaDerecha, abajoDerecha)){
+                   printf("Colision Borde Derecho\n");
                 }
             }
         }
