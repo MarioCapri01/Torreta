@@ -64,15 +64,18 @@ int main(void)
     const int screenHeight = 900;
 
     // Vectores colision Bordes
-    Vector2 arribaDerecha = {(float)screenWidth, 0.0f};
-    Vector2 abajoDerecha = {(float)screenWidth, (float)screenHeight};
-    Vector2 arribaIzquierda = {0.0f, 0.0f};
-    Vector2 abajoIzquierda = {0.0f, (float)screenHeight};
-
+    Vector2 arribaDerecha = (Vector2){(float)screenWidth, 0.0f};
+    Vector2 centroDerecha = (Vector2){(float)screenWidth, (float)(screenHeight/2)};
+    Vector2 abajoDerecha = (Vector2){(float)screenWidth, (float)screenHeight};
+    Vector2 arribaIzquierda = (Vector2){0.0f, 0.0f};
+    Vector2 centroIzquierda = (Vector2){0.0f, (float)screenHeight/2};
+    Vector2 abajoIzquierda = (Vector2){0.0f, (float)screenHeight};
+    Vector2 centroVentana = (Vector2){(float)screenWidth/2, (float)screenHeight/2};
+    Rectangle coordenadasPantalla = {0.0f, 0.0f, screenWidth, screenHeight};
     InitWindow(screenWidth, screenHeight, "Torreta");
 
     // INICIO TORRETA
-    Texture2D torreta =LoadTexture("assets/Torreta2.png");
+    Texture2D torreta = LoadTexture("assets/Torreta2.png");
 
     int frameWidth = torreta.width;
     int frameHeight = torreta.height;
@@ -80,13 +83,14 @@ int main(void)
     //Rectángulo de coordenadas para el rectángulo source
     Rectangle destRecTorreta = { screenWidth/2, screenHeight/2, frameWidth/2, frameHeight/2};
 
-    Vector2 vectorCentro = { (float)destRecTorreta.width/2, (float)destRecTorreta.height/2 };
+    Vector2 vectorCentroPosicionTorreta = (Vector2){ (float)destRecTorreta.width/2, (float)destRecTorreta.height/2 };
 
     //Definimos el rectángulo que se usará para dibujar
     Rectangle sourceRecTorreta = { 0.0f, 0.0f, (float)frameWidth, (float)frameHeight };
 
 
     int rotacion = 0;
+    int vRotacion = 2;
 
     float radioColisionEnemigo = 40.0f;
     //FIN TORRETA
@@ -100,7 +104,7 @@ int main(void)
     int frameBalaHeight = texturaBala.height;
     float escalaBala = 0.2f;
     int contadorBalas = 0;
-    float velocidadBala = 9.0f;
+    float velocidadBala = 5.0f;
     float radioBala = 5.0f;
     //FIN BALA
     Vector2 posicionTorreta = (Vector2){(float) ((screenWidth - (frameBalaWidth * escalaBala))/2), (float) ((screenHeight - (frameBalaHeight * escalaBala))/2)};
@@ -111,20 +115,28 @@ int main(void)
     Mordiscos1 *mordiscos = (Mordiscos1 *)RL_CALLOC(MAX_MORDISCOS, sizeof(Mordiscos1));
     int frameMordiscosWidth = texturaMordiscos.width;
     int frameMordiscosHeight = texturaMordiscos.height;
-    float velocidadMordiscos = 3.0f;
+    float velocidadMordiscos = 5.0f;
     double marcaTiempo = 3;
     int indiceMordiscos = 0;
     float radioMordiscos = 5.0f;
+
+    //Direcciones Enemigos
+    Vector2 caerDerecha = (Vector2){velocidadMordiscos*cos(15*DEG2RAD), velocidadMordiscos*sin(15*DEG2RAD)};
+    printf("Caer Derecha-> x = %.0f; y = %.0f\n", (float)caerDerecha.x, (float)caerDerecha.y);
+    printf("Origen -> x = %.0f; y = %.0f\n", (float)coordenadasPantalla.x, (float)coordenadasPantalla.height);
+    Vector2 caerIzquierda = (Vector2){velocidadMordiscos*cosf(centroVentana.x*DEG2RAD), velocidadMordiscos*sinf(centroVentana.y*DEG2RAD)};
+    Vector2 subirDerecha;// = (Vector2){velocidadMordiscos*cosf(vectorCentroPosicionTorreta.x*DEG2RAD), velocidadMordiscos*sinf(vectorCentroPosicionTorreta.y*DEG2RAD)};
+    Vector2 subirIzquierda;// = (Vector2){velocidadMordiscos/cosf(vectorCentroPosicionTorreta.x*DEG2RAD), velocidadMordiscos/sinf(vectorCentroPosicionTorreta.y*DEG2RAD)};
 
     //FIN MORDISCOS1
     SetTargetFPS(60);
     while (!WindowShouldClose())
     {
         if(IsKeyDown(KEY_D)) {
-                rotacion++;
+                rotacion += vRotacion;
         }
         if(IsKeyDown(KEY_A)) {
-                rotacion--;
+                rotacion -= vRotacion;
         }
 
         // Añadimos una nueva bala si se pulsa la tecla
@@ -157,10 +169,7 @@ int main(void)
                 printf("HAN PASADO 3 SEGUNDOS\n");
                 mordiscos[indiceMordiscos].habilitado = true;
                 mordiscos[indiceMordiscos].position = (Vector2){(float)0, (float)0};
-                mordiscos[indiceMordiscos].acceleration = (Vector2){
-                        velocidadMordiscos/cosf(vectorCentro.x*DEG2RAD),
-                        velocidadMordiscos/sinf(vectorCentro.y*DEG2RAD)
-                    };
+                mordiscos[indiceMordiscos].acceleration = caerDerecha;
                 indiceMordiscos++;
                 //Actualizamos la nueva Marca de tiempo
                 marcaTiempo += 3;
@@ -186,6 +195,7 @@ int main(void)
                 }
                 if(mordiscos[i].habilitado && CheckCollisionCircleLine(mordiscos[i].position, radioMordiscos, arribaDerecha, abajoDerecha)){
                    printf("Colision Borde Derecho\n");
+                    mordiscos[i].acceleration = (Vector2){velocidadMordiscos*cos(165*DEG2RAD), velocidadMordiscos*sin(165*DEG2RAD)};;
                 }
             }
         }
@@ -202,7 +212,8 @@ int main(void)
                 if(balas[i].habilitada) DrawTextureEx(texturaBala, balas[i].position, 0.0f, escalaBala, WHITE);
             }
             //Dibuja una textura a partir de un rectángulo de rectángulo de destino, rectángulo fuente, con rotación y escalado
-            DrawTexturePro(torreta, sourceRecTorreta, destRecTorreta, vectorCentro, rotacion, WHITE);
+            //DrawTexturePro(torreta, sourceRecTorreta, destRecTorreta, vectorCentro, rotacion, WHITE);
+            DrawTexturePro(torreta, sourceRecTorreta, destRecTorreta, vectorCentroPosicionTorreta, rotacion, WHITE);
 
             for (int i = 0; i < indiceMordiscos; i++){
                 if(mordiscos[i].habilitado) DrawTextureEx(texturaMordiscos, mordiscos[i].position, 0.0f, escalaBala, WHITE);
